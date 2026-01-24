@@ -66,7 +66,8 @@ export const format = (
     prevOffsetChange = offsetChange;
     prevLengthChange = formatted.before.length + formatted.after.length;
     offsetChange += formatted.before.length;
-    afterOffsetChange += formatted.after.length;
+    afterOffsetChange +=
+      formatted.after.length + (formatted.text.length - entityText.length);
     newText = `${beforeEntity}${formatted.before}${formatted.text}${formatted.after}${afterEntity}`;
 
     if (i === entities.length - 1) {
