@@ -1,7 +1,7 @@
-import { MessageEntity } from 'typegram';
+import type { MessageEntity } from 'typegram';
 import { DEFAULT_OPTIONS } from './constants';
 import { defaultFormatter } from './formatters';
-import { Options } from './types';
+import { FormatterFn, Options } from './types';
 
 export const format = (
   text: string,
@@ -31,7 +31,8 @@ export const format = (
 
   for (let i = 0; i < newEntities.length; i++) {
     const entity = { ...newEntities[i] } as MessageEntity;
-    const formatter = formatters[entity.type] || defaultFormatter;
+    const formatter = (formatters[entity.type] ||
+      defaultFormatter) as FormatterFn<MessageEntity>;
     const isNotInRange = entity.offset < startFrom;
 
     newEntities[i] = entity;
