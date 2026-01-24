@@ -34,7 +34,7 @@ import formatText, { htmlFormatters } from 'telegram-transformer';
 import { MessageEntity } from 'typegram';
 
 const text =
-  'Hello @username #awesome_hashtag $USD /start@jobs_bot https://telegram.org do-not-reply@telegram.org +1-212-555-0123 bold text italic text underlined text strikethrough text spoiler message monowidth string monowidth block text_link';
+  'Hello @username #awesome_hashtag $USD /start@jobs_bot https://telegram.org do-not-reply@telegram.org +1-212-555-0123 bold text italic text underlined text strikethrough text spoiler message monowidth string monowidth block text_link custom_emoji text_mention';
 const entities: MessageEntity[] = [
   { offset: 6, length: 9, type: 'mention' },
   { offset: 16, length: 16, type: 'hashtag' },
@@ -57,6 +57,22 @@ const entities: MessageEntity[] = [
     type: 'text_link',
     url: 'https://telegram.org/',
   },
+  {
+    offset: 233,
+    length: 12,
+    type: 'custom_emoji',
+    custom_emoji_id: '12345',
+  },
+  {
+    offset: 246,
+    length: 12,
+    type: 'text_mention',
+    user: {
+      id: 9876543210,
+      is_bot: false,
+      first_name: 'First Name',
+    },
+  },
 ];
 
 const formatted = formatText(text, entities, { formatters: htmlFormatters });
@@ -65,9 +81,9 @@ console.log(formatted);
 
 /*
 {
-  text: "Hello <a href='https://t.me/username'>@username</a> <a href='#awesome_hashtag'>#awesome_<strong>hashtag</strong></a> $USD /start@jobs_bot <a href='https://telegram.org'>https://telegram.org</a> <a href='mailto:do-not-reply@telegram.org'>do-not-reply@telegram.org</a> <a href='tel:+1-212-555-0123'>+1-212-555-0123</a> <strong>bold text</strong> <i>italic text</i> <u>under</u><u><strong>lined</strong> text</u> <strike>strikethrough text</strike> <span class='spoiler-hover'>spoiler message</span> monowidth string monowidth block <a href='https://telegram.org/'>text_link</a>",
+  text: "Hello <a href='https://t.me/username'>@username</a> <a href='#awesome_hashtag'>#awesome_<strong>hashtag</strong></a> $USD /start@jobs_bot <a href='https://telegram.org'>https://telegram.org</a> <a href='mailto:do-not-reply@telegram.org'>do-not-reply@telegram.org</a> <a href='tel:+1-212-555-0123'>+1-212-555-0123</a> <strong>bold text</strong> <i>italic text</i> <u>under</u><u><strong>lined</strong> text</u> <strike>strikethrough text</strike> <span class='spoiler-hover'>spoiler message</span> monowidth string monowidth block <a href='https://telegram.org/'>text_link</a> <span>custom_emoji | <b>EMOJI ID:12345</b></span> <span>text_mention: First Name | <b>ID:9876543210</b></span>",
   entities: [
-    { offset: 6, length: 45, type: 'mention' },
+{ offset: 6, length: 45, type: 'mention' },
     { offset: 16, length: 16, type: 'hashtag' },
     { offset: 88, length: 24, type: 'bold' },
     { offset: 117, length: 4, type: 'cashtag' },
@@ -87,6 +103,22 @@ console.log(formatted);
       length: 45,
       type: 'text_link',
       url: 'https://telegram.org/'
+    },
+    {
+      offset: 576,
+      length: 25,
+      type: 'custom_emoji',
+      custom_emoji_id: '12345'
+    },
+    {
+      offset: 626,
+      length: 25,
+      type: 'text_mention',
+      user: {
+        id: 9876543210,
+        is_bot: false,
+        first_name: 'First Name',
+      }
     }
   ]
 }
