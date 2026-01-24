@@ -1,11 +1,19 @@
-import { MessageEntity } from 'typegram';
+import type { MessageEntity } from 'typegram';
 
-export type FormatterFn = (
+export type FormatterFn<
+  T extends MessageEntity.AbstractMessageEntity = MessageEntity,
+> = (
   entityText: string,
-  entity: MessageEntity,
+  entity: T,
   text: string,
 ) => { text: string; before: string; after: string };
 
-export type FormattersDict = Record<string, FormatterFn>;
+type EntityByType = {
+  [T in MessageEntity as T['type']]: T;
+};
+
+export type FormattersDict = {
+  [T in keyof EntityByType]: FormatterFn<EntityByType[T]>;
+};
 
 export type Options = { formatters?: FormattersDict; startFrom?: number };

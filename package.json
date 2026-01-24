@@ -1,6 +1,6 @@
 {
   "name": "telegram-transformer",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "Telegram message transformer",
   "main": "lib/index.js",
   "types": "lib/index.d.ts",
@@ -29,7 +29,7 @@
     "lib/**/*"
   ],
   "dependencies": {
-    "typegram": "^4.1.1"
+    "typegram": "^5.2.0"
   },
   "devDependencies": {
     "@types/jest": "^29.2.4",
