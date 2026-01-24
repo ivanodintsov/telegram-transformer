@@ -29,7 +29,7 @@
     "lib/**/*"
   ],
   "dependencies": {
-    "typegram": "^4.1.1"
+    "typegram": "^5.2.0"
   },
   "devDependencies": {
     "@types/jest": "^29.2.4",
