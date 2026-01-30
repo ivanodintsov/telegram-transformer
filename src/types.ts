@@ -17,3 +17,8 @@ export type FormattersDict = {
 };
 
 export type Options = { formatters?: FormattersDict; startFrom?: number };
+
+export type Node = {
+  entity: MessageEntity;
+  children: Node[];
+};

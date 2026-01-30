@@ -1,7 +1,12 @@
 import type { MessageEntity } from 'typegram';
 import { DEFAULT_OPTIONS } from './constants';
-import { defaultFormatter } from './formatters';
-import { FormatterFn, Options } from './types';
+import { Options } from './types';
+import { renderNode } from './renderNode';
+
+type Node = {
+  entity: MessageEntity;
+  children: Node[];
+};
 
 export const format = (
   text: string,
@@ -9,76 +14,103 @@ export const format = (
   options: Options = DEFAULT_OPTIONS,
 ) => {
   if (!entities?.length) {
-    return {
-      text,
-      entities,
-    };
+    return { text, entities };
   }
 
-  const newEntities: MessageEntity[] = [...entities];
   const formatters = {
     ...DEFAULT_OPTIONS.formatters,
     ...options.formatters,
   };
 
-  const startFrom = options.startFrom || DEFAULT_OPTIONS.startFrom;
+  const startFrom = options.startFrom ?? DEFAULT_OPTIONS.startFrom ?? 0;
+  const prefix = text.substring(0, startFrom);
+  const partialText = text.substring(startFrom);
+  const unchangedEntities: MessageEntity[] = [];
+  const roots: Node[] = [];
+  const stack: Node[] = [];
 
-  let newText = text;
-  let offsetChange = 0;
-  let afterOffsetChange = 0;
-  let prevOffsetChange = 0;
-  let prevLengthChange = 0;
-
-  for (let i = 0; i < newEntities.length; i++) {
-    const entity = { ...newEntities[i] } as MessageEntity;
-    const formatter = (formatters[entity.type] ||
-      defaultFormatter) as FormatterFn<MessageEntity>;
-    const isNotInRange = entity.offset < startFrom;
-
-    newEntities[i] = entity;
-    entity.offset -= startFrom;
-
-    if (isNotInRange) {
+  for (const entity of entities) {
+    if (entity.offset < startFrom) {
+      unchangedEntities.push(entity);
       continue;
     }
 
-    let newOffset = entity.offset + offsetChange;
-    let newOffsetWithLength = newOffset + entity.length;
-    const prevEntity = newEntities[i - 1];
+    const node: Node = {
+      entity: {
+        ...entity,
+        offset: entity.offset - startFrom,
+      },
+      children: [],
+    };
 
-    if (
-      prevEntity &&
-      newOffset >= prevEntity?.offset + offsetChange + prevEntity?.length
-    ) {
-      prevEntity.offset += prevOffsetChange;
-      prevEntity.length += prevLengthChange;
+    while (stack.length > 0) {
+      const top = stack[stack.length - 1];
 
-      offsetChange += afterOffsetChange;
-      afterOffsetChange = 0;
-      newOffset = entity.offset + offsetChange;
-      newOffsetWithLength = newOffset + entity.length;
+      if (!top) {
+        break;
+      }
+
+      if (top.entity.offset + top.entity.length > node.entity.offset) {
+        break;
+      }
+
+      stack.pop();
+    }
+    if (stack.length > 0) {
+      const stackitem = stack[stack.length - 1];
+
+      if (stackitem) {
+        stackitem.children.push(node);
+      }
+    } else {
+      roots.push(node);
     }
 
-    const beforeEntity = newText.substring(0, newOffset);
-    const entityText = newText.substring(newOffset, newOffsetWithLength);
-    const afterEntity = newText.substring(newOffsetWithLength, newText.length);
-    const formatted = formatter(entityText, entity, text);
-
-    prevOffsetChange = offsetChange;
-    prevLengthChange = formatted.before.length + formatted.after.length;
-    offsetChange += formatted.before.length;
-    afterOffsetChange +=
-      formatted.after.length + (formatted.text.length - entityText.length);
-    newText = `${beforeEntity}${formatted.before}${formatted.text}${formatted.after}${afterEntity}`;
-
-    if (i === entities.length - 1) {
-      entity.offset += prevOffsetChange;
-      entity.length += prevLengthChange;
-    }
+    stack.push(node);
   }
 
+  const parts: string[] = [prefix];
+  let currentPosition = prefix.length;
+  const updatedEntities: MessageEntity[] = [];
+  let sourcePosition = 0;
+
+  if (roots.length > 0) {
+    roots.sort((a, b) => a.entity.offset - b.entity.offset);
+
+    for (const root of roots) {
+      const plain = partialText.substring(sourcePosition, root.entity.offset);
+
+      parts.push(plain);
+      currentPosition += plain.length;
+
+      const nodeResult = renderNode({
+        node: root,
+        parts,
+        formatters,
+        partialText,
+        currentPosition,
+        text,
+        entries: updatedEntities,
+      });
+
+      currentPosition = nodeResult.currentPosition;
+      sourcePosition = root.entity.offset + root.entity.length;
+    }
+
+    const lastPlain = partialText.substring(sourcePosition);
+
+    parts.push(lastPlain);
+    currentPosition += lastPlain.length;
+  } else {
+    parts.push(partialText);
+  }
+
+  const newEntities = [...unchangedEntities, ...updatedEntities];
+
+  newEntities.sort((a, b) => a.offset - b.offset);
+
   return {
-    text: newText,
+    text: parts.join(''),
     entities: newEntities,
   };
 };
