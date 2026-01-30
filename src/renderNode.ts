@@ -76,11 +76,11 @@ export const renderNode = ({
     nodeLength +=
       formatted.before.length + trailing.length + formatted.after.length;
 
-    if (formatted.text.length !== rawText.length) {
-      console.warn(
-        `Formatter for ${node.entity.type} changed text length but has children. Change ignored`,
-      );
-    }
+    // if (formatted.text.length !== rawText.length) {
+    //   console.warn(
+    //     `Formatter for ${node.entity.type} changed text length but has children. Change ignored`,
+    //   );
+    // }
   }
 
   currentPosition += formatted.after.length;
