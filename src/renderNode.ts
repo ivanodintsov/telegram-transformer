@@ -25,12 +25,12 @@ export const renderNode = ({
   const originalLength = originalOffset + node.entity.length;
   const rawText = partialText.substring(originalOffset, originalLength);
   const formatted = formatter(rawText, node.entity, text);
-
-  parts.push(formatted.before);
-  currentPosition += formatted.before.length;
-
   const nodeOffset = currentPosition;
   let nodeLength = 0;
+
+  currentPosition += formatted.before.length;
+
+  parts.push(formatted.before);
 
   const sortedChildren = node.children
     .slice()
@@ -40,7 +40,9 @@ export const renderNode = ({
 
   for (const child of sortedChildren) {
     const plain = partialText.substring(substringOffset, child.entity.offset);
+
     parts.push(plain);
+
     currentPosition += plain.length;
     nodeLength += plain.length;
 
@@ -59,16 +61,20 @@ export const renderNode = ({
     substringOffset = child.entity.offset + child.entity.length;
   }
 
-  const trailing = partialText.substring(substringOffset, originalLength);
-
   if (node.children.length === 0) {
     parts.push(formatted.text);
+
     currentPosition += formatted.text.length;
-    nodeLength = formatted.text.length;
+    nodeLength =
+      formatted.before.length + formatted.text.length + formatted.after.length;
   } else {
+    const trailing = partialText.substring(substringOffset, originalLength);
+
     parts.push(trailing);
+
     currentPosition += trailing.length;
-    nodeLength += trailing.length;
+    nodeLength +=
+      formatted.before.length + trailing.length + formatted.after.length;
 
     if (formatted.text.length !== rawText.length) {
       console.warn(
@@ -77,8 +83,9 @@ export const renderNode = ({
     }
   }
 
-  parts.push(formatted.after);
   currentPosition += formatted.after.length;
+
+  parts.push(formatted.after);
   entries.push({
     ...node.entity,
     offset: nodeOffset,
@@ -86,7 +93,11 @@ export const renderNode = ({
   });
 
   return {
-    entity: node.entity,
+    entity: {
+      ...node.entity,
+      offset: nodeOffset,
+      length: nodeLength,
+    },
     length: nodeLength,
     offset: nodeOffset,
     currentPosition,
