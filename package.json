@@ -11,7 +11,7 @@
     "prepare": "npm run build",
     "lint": "tslint -p tsconfig.json",
     "version": "npm run format && git add -A src",
-    "prepublishOnly": "npm test && npm run lint",
+    "prepublishOnly": "npm test run && npm run lint",
     "preversion": "npm run lint",
     "postversion": "git push && git push --tags"
   },
